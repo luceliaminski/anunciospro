@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AnúncioPro</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0a;
+  --s1: #111111;
+  --s2: #1a1a1a;
+  --s3: #242424;
+  --border: #2e2e2e;
+  --border2: #3a3a3a;
+  --text: #f0f0f0;
+  --muted: #777;
+  --muted2: #555;
+  --accent: #e8d84a;
+  --accent-dim: rgba(232,216,74,0.1);
+  --accent2: #4ae8c8;
+  --green: #3dd68c;
+  --red: #f06060;
+  --orange: #f09040;
+  --blue: #4a90e8;
+  --r: 10px;
+  --r-sm: 6px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; line-height: 1.5; }
+
+/* WELCOME SCREEN */
+#welcome {
+  position: fixed; inset: 0; background: var(--bg); z-index: 100;
+  display: flex; align-items: center; justify-content: center; padding: 24px;
+}
+.welcome-card {
+  background: var(--s1); border: 1px solid var(--border); border-radius: 20px;
+  padding: 48px 40px; max-width: 480px; width: 100%; text-align: center;
+}
+.welcome-logo { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; margin-bottom: 6px; }
+.welcome-logo span { color: var(--accent); }
+.welcome-tag { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 32px; }
+.welcome-card h2 { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700; margin-bottom: 12px; }
+.welcome-card p { font-size: 13px; color: var(--muted); line-height: 1.7; margin-bottom: 24px; }
+.welcome-req {
+  background: var(--s2); border: 1px solid var(--border); border-radius: var(--r);
+  padding: 16px; margin-bottom: 28px; text-align: left;
+}
+.welcome-req .req-title { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 10px; }
+.req-item { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px; font-size: 13px; }
+.req-item:last-child { margin-bottom: 0; }
+.req-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex-shrink: 0; margin-top: 5px; }
+.req-dot.orange { background: var(--orange); }
+.welcome-btn {
+  width: 100%; background: var(--accent); border: none; border-radius: var(--r);
+  color: #000; font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 800;
+  padding: 15px; cursor: pointer; letter-spacing: 1px; text-transform: uppercase;
+  transition: opacity .2s;
+}
+.welcome-btn:hover { opacity: .85; }
+
+/* MAIN LAYOUT */
+#app { display: none; height: 100vh; flex-direction: column; }
+#app.visible { display: flex; }
+
+.topbar {
+  background: var(--s1); border-bottom: 1px solid var(--border);
+  padding: 0 24px; height: 52px; display: flex; align-items: center;
+  justify-content: space-between; flex-shrink: 0;
+}
+.topbar-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.1rem; }
+.topbar-logo span { color: var(--accent); }
+.topbar-badge {
+  background: var(--accent); color: #000; font-size: 9px; font-weight: 800;
+  padding: 2px 7px; border-radius: 4px; text-transform: uppercase; letter-spacing: 1px; margin-left: 8px;
+}
+.topbar-right { display: flex; align-items: center; gap: 16px; }
+.topbar-hint { font-size: 11px; color: var(--muted); }
+
+.main { display: flex; flex: 1; overflow: hidden; }
+
+/* SIDEBAR / FORM */
+.sidebar {
+  width: 360px; flex-shrink: 0; background: var(--s1);
+  border-right: 1px solid var(--border); overflow-y: auto;
+  padding: 20px 18px; display: flex; flex-direction: column; gap: 0;
+}
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-track { background: transparent; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+.form-section { margin-bottom: 6px; }
+.form-section-title {
+  font-family: 'Syne', sans-serif; font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 2px; color: var(--muted2);
+  margin-bottom: 10px; margin-top: 16px; padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.form-section-title:first-child { border-top: none; margin-top: 0; padding-top: 0; }
+
+.field { margin-bottom: 10px; }
+.field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; letter-spacing: .3px; }
+.field input, .field select, .field textarea {
+  width: 100%; background: var(--s2); border: 1px solid var(--border);
+  border-radius: var(--r-sm); color: var(--text); font-family: 'DM Sans', sans-serif;
+  font-size: 13px; padding: 8px 11px; outline: none; transition: border-color .15s;
+  -webkit-appearance: none;
+}
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); }
+.field select { cursor: pointer; }
+.field select option { background: var(--s2); }
+.field textarea { resize: vertical; min-height: 56px; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; }
+
+/* TOGGLE BUTTONS */
+.toggle-group { display: flex; flex-wrap: wrap; gap: 6px; }
+.tog {
+  background: var(--s2); border: 1px solid var(--border); border-radius: var(--r-sm);
+  color: var(--muted); cursor: pointer; font-size: 12px; font-weight: 500;
+  padding: 6px 10px; transition: all .15s; user-select: none; white-space: nowrap;
+}
+.tog:hover { border-color: var(--border2); color: var(--text); }
+.tog.active { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
+.tog.active-blue { border-color: var(--accent2); background: rgba(74,232,200,.08); color: var(--accent2); }
+
+/* ML EXTRAS */
+.ml-config { display: none; }
+.ml-config.show { display: block; }
+
+/* GENERATE BUTTON */
+.gen-btn {
+  width: 100%; background: var(--accent); border: none; border-radius: var(--r);
+  color: #000; font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 800;
+  padding: 14px; margin-top: 16px; cursor: pointer; letter-spacing: 1px;
+  text-transform: uppercase; transition: all .2s; flex-shrink: 0;
+}
+.gen-btn:hover { opacity: .9; }
+.gen-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+/* RESULTS PANEL */
+.results {
+  flex: 1; overflow-y: auto; padding: 24px 28px; background: var(--bg);
+}
+.results::-webkit-scrollbar { width: 4px; }
+.results::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+/* EMPTY / LOADING */
+.empty {
+  height: 100%; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; color: var(--muted); text-align: center; gap: 12px;
+}
+.empty-icon { font-size: 2.5rem; opacity: .4; }
+.empty p { font-size: 13px; max-width: 260px; line-height: 1.6; }
+.spinner-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; gap: 16px; color: var(--muted); }
+.spinner { width: 36px; height: 36px; border: 2.5px solid var(--border2); border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-steps { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.loading-step { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.loading-step.active { color: var(--accent); }
+.loading-step::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+
+/* RESULT TABS */
+.mp-tabs { display: flex; gap: 6px; margin-bottom: 20px; flex-wrap: wrap; }
+.mp-tab {
+  background: var(--s1); border: 1px solid var(--border); border-radius: var(--r-sm);
+  color: var(--muted); cursor: pointer; font-family: 'Syne', sans-serif; font-size: 11px;
+  font-weight: 700; padding: 7px 14px; transition: all .15s; letter-spacing: .5px;
+}
+.mp-tab.active { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+
+/* SCORE */
+.score-bar-wrap { margin-bottom: 16px; }
+.score-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+.score-label { font-size: 12px; color: var(--muted); }
+.score-val { font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 800; }
+.score-val.good { color: var(--green); }
+.score-val.ok { color: var(--orange); }
+.score-val.bad { color: var(--red); }
+.score-bar { height: 5px; background: var(--s3); border-radius: 3px; overflow: hidden; }
+.score-fill { height: 100%; border-radius: 3px; transition: width .6s ease; }
+.score-fill.good { background: var(--green); }
+.score-fill.ok { background: var(--orange); }
+.score-fill.bad { background: var(--red); }
+
+/* CARDS */
+.card {
+  background: var(--s1); border: 1px solid var(--border); border-radius: var(--r);
+  margin-bottom: 14px; overflow: hidden;
+}
+.card-header {
+  padding: 11px 16px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 8px; background: var(--s2);
+}
+.card-header h3 { font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; }
+.card-body { padding: 16px; }
+
+/* TITLE CARD */
+.title-item {
+  background: var(--s2); border: 1px solid var(--border); border-radius: var(--r-sm);
+  padding: 12px 14px; margin-bottom: 8px; position: relative;
+}
+.title-item.rec { border-color: var(--accent); background: rgba(232,216,74,.04); }
+.rec-tag {
+  position: absolute; top: -8px; right: 10px; background: var(--accent); color: #000;
+  font-size: 9px; font-weight: 800; padding: 2px 8px; border-radius: 3px;
+  text-transform: uppercase; letter-spacing: 1px;
+}
+.title-txt { font-size: 13px; line-height: 1.5; margin-bottom: 8px; }
+.title-foot { display: flex; align-items: center; justify-content: space-between; }
+.char-badge { font-size: 11px; padding: 2px 7px; border-radius: 3px; font-weight: 500; }
+.char-badge.ok { background: rgba(61,214,140,.12); color: var(--green); }
+.char-badge.warn { background: rgba(240,144,64,.12); color: var(--orange); }
+.char-badge.bad { background: rgba(240,96,96,.12); color: var(--red); }
+
+/* COPY BUTTON */
+.copy-btn {
+  background: var(--s3); border: 1px solid var(--border); border-radius: var(--r-sm);
+  color: var(--muted); cursor: pointer; font-size: 11px; font-weight: 600;
+  padding: 3px 10px; transition: all .15s;
+}
+.copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+.copy-btn.done { background: rgba(61,214,140,.12); border-color: var(--green); color: var(--green); }
+
+/* PRICING */
+.price-deductions { margin-bottom: 14px; }
+.ded-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.ded-row:last-child { border-bottom: none; }
+.ded-row .lbl { color: var(--muted); }
+.ded-row .val { font-weight: 600; }
+.ded-row .val.neg { color: var(--red); }
+.ded-row .val.pos { color: var(--green); }
+.ded-row .val.accent { color: var(--accent); }
+.ded-row.total .lbl { font-weight: 600; color: var(--text); }
+
+.price-scenarios { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; }
+.scenario {
+  background: var(--s2); border: 1px solid var(--border); border-radius: var(--r-sm);
+  padding: 12px; text-align: center;
+}
+.scenario.rec { border-color: var(--accent); }
+.scenario .s-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 6px; }
+.scenario .s-price { font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 800; }
+.scenario.rec .s-price { color: var(--accent); }
+.scenario .s-margin { font-size: 11px; margin-top: 4px; font-weight: 500; }
+
+/* KEYWORDS */
+.kw-cloud { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.kw { background: var(--s2); border: 1px solid var(--border); border-radius: var(--r-sm); color: var(--text); cursor: pointer; font-size: 12px; padding: 4px 10px; transition: all .15s; }
+.kw:hover { border-color: var(--accent2); color: var(--accent2); }
+.lt-list { list-style: none; }
+.lt-list li { border-bottom: 1px solid var(--border); color: var(--muted); cursor: pointer; font-size: 13px; padding: 7px 0; transition: color .15s; display: flex; align-items: center; gap: 6px; }
+.lt-list li:last-child { border-bottom: none; }
+.lt-list li:hover { color: var(--accent2); }
+
+/* ROWS */
+.info-row { display: flex; align-items: flex-start; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 13px; line-height: 1.5; }
+.info-row:last-child { border-bottom: none; }
+.dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+.dot.accent { background: var(--accent); }
+.dot.green { background: var(--green); }
+.dot.orange { background: var(--orange); }
+.dot.red { background: var(--red); }
+.dot.blue { background: var(--blue); }
+
+/* PHOTOS */
+.photo-list { list-style: none; counter-reset: p; }
+.photo-list li { counter-increment: p; display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; line-height: 1.5; }
+.photo-list li:last-child { border-bottom: none; }
+.photo-list li::before { content: counter(p); background: var(--accent); color: #000; font-family: 'Syne', sans-serif; font-size: 10px; font-weight: 800; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+
+/* CHECKLIST */
+.check-item { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 13px; cursor: pointer; }
+.check-item:last-child { border-bottom: none; }
+.check-box { width: 16px; height: 16px; border: 1.5px solid var(--border2); border-radius: 4px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all .15s; }
+.check-item.checked .check-box { background: var(--green); border-color: var(--green); }
+.check-item.checked .check-box::after { content: '✓'; font-size: 10px; color: #000; font-weight: 800; }
+.check-item.checked span { text-decoration: line-through; color: var(--muted); }
+
+/* PUBLIC BADGE */
+.publico-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(74,232,200,.08); border: 1px solid rgba(74,232,200,.25); border-radius: 20px; padding: 4px 12px; font-size: 12px; color: var(--accent2); margin-bottom: 12px; }
+
+/* CAT BADGE */
+.cat-item { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.cat-item:last-child { border-bottom: none; }
+.cat-badge { font-size: 11px; padding: 2px 8px; border-radius: 3px; font-weight: 600; }
+.cat-badge.primary { background: var(--accent-dim); color: var(--accent); }
+.cat-badge.alt { background: var(--s3); color: var(--muted); }
+
+/* SUBLABEL */
+.sub-lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted2); margin-bottom: 8px; margin-top: 14px; }
+.sub-lbl:first-child { margin-top: 0; }
+
+/* ERROR */
+.error-box { background: rgba(240,96,96,.08); border: 1px solid rgba(240,96,96,.3); border-radius: var(--r); padding: 16px; color: var(--red); font-size: 13px; line-height: 1.6; }
+
+/* ANUNCIOS COUNT */
+.anuncios-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+.anuncio-card { background: var(--s2); border: 1px solid var(--border); border-radius: var(--r-sm); padding: 12px; text-align: center; }
+.anuncio-card .an-num { font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 800; color: var(--accent); }
+.anuncio-card .an-label { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.anuncio-card .an-why { font-size: 11px; color: var(--text); margin-top: 6px; line-height: 1.4; }
+
+/* DESC */
+.desc-text { font-size: 13px; line-height: 1.7; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+
+<!-- WELCOME -->
+<div id="welcome">
+  <div class="welcome-card">
+    <div class="welcome-logo">Anúncio<span>Pro</span></div>
+    <div class="welcome-tag">Gerador de anúncios campeões</div>
+    <h2>Bem-vindo! Antes de começar</h2>
+    <p>Este app usa inteligência artificial para gerar anúncios completos e otimizados para os principais marketplaces do Brasil.</p>
+    <div class="welcome-req">
+      <div class="req-title">Requisitos</div>
+      <div class="req-item"><div class="req-dot"></div><span>Você precisa estar logado no <strong>Claude (claude.ai)</strong> para usar este app — é gratuito criar uma conta.</span></div>
+      <div class="req-item"><div class="req-dot"></div><span>O plano gratuito do Claude permite <strong>~10 a 20 gerações por dia</strong>. Para uso intenso, o plano Pro é recomendado.</span></div>
+      <div class="req-item"><div class="req-dot orange"></div><span>Não feche nem atualize a página durante a geração do anúncio.</span></div>
+    </div>
+    <button class="welcome-btn" onclick="startApp()">Entendi, vamos começar →</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:4px;">
+      <div class="topbar-logo">Anúncio<span>Pro</span></div>
+      <div class="topbar-badge">Beta</div>
+    </div>
+    <div class="topbar-right">
+      <span class="topbar-hint">Preencha o formulário e clique em Gerar</span>
+    </div>
+  </div>
+
+  <div class="main">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+
+      <!-- PRODUTO -->
+      <div class="form-section-title">Produto</div>
+
+      <div class="field"><label>Nome do produto *</label><input type="text" id="nome" placeholder="ex: Caneta Esferográfica"></div>
+      <div class="row2">
+        <div class="field"><label>Cor / Variação</label><input type="text" id="cor" placeholder="ex: Azul"></div>
+        <div class="field"><label>Tipo</label>
+          <select id="tipo">
+            <option value="Novo">Novo</option>
+            <option value="Kit">Kit / Combo</option>
+            <option value="Recondicionado">Recondicionado</option>
+            <option value="Importado">Importado</option>
+          </select>
+        </div>
+      </div>
+      <div class="field"><label>Material / Composição</label><input type="text" id="material" placeholder="ex: Ponta 0.7mm, tinta azul"></div>
+      <div class="field"><label>Diferencial principal</label><input type="text" id="diferencial" placeholder="ex: Não borra, escrita suave"></div>
+      <div class="row3">
+        <div class="field"><label>Peso (g)</label><input type="number" id="peso" placeholder="ex: 150" min="0"></div>
+        <div class="field"><label>Larg (cm)</label><input type="number" id="largura" placeholder="ex: 20" min="0"></div>
+        <div class="field"><label>Alt (cm)</label><input type="number" id="altura" placeholder="ex: 15" min="0"></div>
+      </div>
+      <div class="field"><label>Info extra (opcional)</label><textarea id="extra" placeholder="Qtd por embalagem, certificações, diferenciais adicionais..."></textarea></div>
+
+      <div class="form-section-title">Custos e Impostos</div>
+
+      <div class="row2">
+        <div class="field"><label>Custo produto (R$)</label><input type="number" id="custo" placeholder="0,00" min="0" step="0.01"></div>
+        <div class="field"><label>Emb. / frete (R$)</label><input type="number" id="frete" placeholder="0,00" min="0" step="0.01"></div>
+      </div>
+      <div class="field"><label>Regime tributário</label>
+        <select id="regime" onchange="updateRegime()">
+          <option value="0">Não informar imposto</option>
+          <option value="mei">MEI — DAEM fixo (não % sobre venda)</option>
+          <option value="simples_comerc">Simples Nacional — Comércio (~4%)</option>
+          <option value="simples_ind">Simples Nacional — Indústria (~4.5%)</option>
+          <option value="simples_serv">Simples Nacional — Serviços (~6%)</option>
+          <option value="lucro_pres">Lucro Presumido (~8.65% PIS+COFINS+IR)</option>
+          <option value="custom">Informar % manualmente</option>
+        </select>
+      </div>
+      <div class="field" id="customImpostoWrap" style="display:none;">
+        <label>Alíquota total de imposto (%)</label>
+        <input type="number" id="customImposto" placeholder="ex: 6" min="0" max="50" step="0.1">
+      </div>
+
+      <div class="form-section-title">Marketplaces *</div>
+
+      <div class="toggle-group" id="mpGroup">
+        <div class="tog" data-mp="Mercado Livre" onclick="toggleMP(this)">🛒 Mercado Livre</div>
+        <div class="tog" data-mp="Shopee" onclick="toggleMP(this)">🧡 Shopee</div>
+        <div class="tog" data-mp="Amazon" onclick="toggleMP(this)">📦 Amazon</div>
+        <div class="tog" data-mp="Magalu" onclick="toggleMP(this)">💙 Magalu</div>
+        <div class="tog" data-mp="Shein" onclick="toggleMP(this)">🖤 Shein</div>
+        <div class="tog" data-mp="TikTok Shop" onclick="toggleMP(this)">🎵 TikTok</div>
+        <div class="tog" data-mp="Kwai Shop" onclick="toggleMP(this)">🟡 Kwai</div>
+        <div class="tog" data-mp="Madeira Madeira" onclick="toggleMP(this)">🪵 Mad. Madeira</div>
+      </div>
+
+      <!-- ML CONFIG -->
+      <div class="ml-config" id="mlConfig">
+        <div class="form-section-title">Config. Mercado Livre</div>
+        <div class="field"><label>Categoria (comissão)</label>
+          <select id="mlCat">
+            <option value="0.10">Eletrônicos, Celulares — 10%</option>
+            <option value="0.11">Informática, Câmeras — 11%</option>
+            <option value="0.12" selected>Papelaria, Casa, Escritório — 12%</option>
+            <option value="0.13">Ferramentas, Esportes, Brinquedos — 13%</option>
+            <option value="0.14">Roupas, Calçados, Bolsas — 14%</option>
+            <option value="0.15">Beleza, Perfumaria, Saúde — 15%</option>
+            <option value="0.16">Alimentos, Pet, Bebidas — 16%</option>
+          </select>
+        </div>
+        <div class="field"><label>Balance</label>
+          <div class="toggle-group">
+            <div class="tog active-blue" data-bal="classico" onclick="toggleBalance(this)">Clássico</div>
+            <div class="tog" data-bal="premium" onclick="toggleBalance(this)">Premium +3%</div>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>% Promoção</label><input type="number" id="pctPromo" value="0" min="0" max="80" step="1" placeholder="0"></div>
+          <div class="field"><label>% Ads</label><input type="number" id="pctAds" value="0" min="0" max="30" step="0.5" placeholder="0"></div>
+        </div>
+      </div>
+
+      <!-- OUTROS MP TAXAS -->
+      <div id="outrosMPConfig"></div>
+
+      <button class="gen-btn" id="genBtn" onclick="generate()">⚡ Gerar Anúncio Campeão</button>
+
+    </div><!-- /sidebar -->
+
+    <!-- RESULTS -->
+    <div class="results" id="results">
+      <div class="empty">
+        <div class="empty-icon">🚀</div>
+        <strong style="font-family:'Syne',sans-serif;">Pronto para gerar</strong>
+        <p>Preencha os dados do produto, configure os custos e selecione os marketplaces.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────────────────────────
+const LIMITES = {'Mercado Livre':60,'Shopee':120,'Amazon':200,'Magalu':120,'Shein':80,'TikTok Shop':100,'Kwai Shop':100,'Madeira Madeira':120};
+const TAXAS_PADRAO = {'Shopee':0.14,'Amazon':0.15,'Magalu':0.12,'Shein':0.20,'TikTok Shop':0.12,'Kwai Shop':0.10,'Madeira Madeira':0.14};
+const IMPOSTOS_REGIME = {'0':0,'mei':0,'simples_comerc':0.04,'simples_ind':0.045,'simples_serv':0.06,'lucro_pres':0.0865,'custom':'custom'};
+
+let selectedMPs = [];
+let balanceType = 'classico';
+
+// ── WELCOME ────────────────────────────────────────────────────────────────
+function startApp() {
+  document.getElementById('welcome').style.display = 'none';
+  document.getElementById('app').classList.add('visible');
+}
+
+// ── REGIME ─────────────────────────────────────────────────────────────────
+function updateRegime() {
+  const v = document.getElementById('regime').value;
+  document.getElementById('customImpostoWrap').style.display = v === 'custom' ? 'block' : 'none';
+}
+
+function getImposto() {
+  const v = document.getElementById('regime').value;
+  if (v === '0' || v === 'mei') return 0;
+  if (v === 'custom') return parseFloat(document.getElementById('customImposto').value || 0) / 100;
+  return IMPOSTOS_REGIME[v] || 0;
+}
+
+// ── MARKETPLACES ───────────────────────────────────────────────────────────
+function toggleMP(el) {
+  const mp = el.dataset.mp;
+  if (el.classList.contains('active')) {
+    el.classList.remove('active');
+    selectedMPs = selectedMPs.filter(m => m !== mp);
+  } else {
+    el.classList.add('active');
+    selectedMPs.push(mp);
+  }
+  document.getElementById('mlConfig').classList.toggle('show', selectedMPs.includes('Mercado Livre'));
+  renderOutrosConfig();
+}
+
+function renderOutrosConfig() {
+  const outros = selectedMPs.filter(m => m !== 'Mercado Livre');
+  const el = document.getElementById('outrosMPConfig');
+  if (!outros.length) { el.innerHTML = ''; return; }
+  let html = '<div class="form-section-title">Taxas dos outros marketplaces</div>';
+  outros.forEach(mp => {
+    const taxa = ((TAXAS_PADRAO[mp] || 0.12) * 100).toFixed(0);
+    html += `<div class="field"><label>${mp} — Comissão (%)</label>
+      <input type="number" id="taxa_${mp.replace(/[ ]/g,'_')}" value="${taxa}" min="0" max="30" step="0.5"></div>`;
+  });
+  el.innerHTML = html;
+}
+
+function toggleBalance(el) {
+  document.querySelectorAll('[data-bal]').forEach(b => b.classList.remove('active-blue'));
+  el.classList.add('active-blue');
+  balanceType = el.dataset.bal;
+}
+
+// ── PRICING CALC ──────────────────────────────────────────────────────────
+function getCustoTotal() {
+  return (parseFloat(document.getElementById('custo').value) || 0) +
+         (parseFloat(document.getElementById('frete').value) || 0);
+}
+
+function calcML(ct) {
+  const com = parseFloat(document.getElementById('mlCat').value);
+  const prem = balanceType === 'premium' ? 0.03 : 0;
+  const promo = parseFloat(document.getElementById('pctPromo').value || 0) / 100;
+  const ads = parseFloat(document.getElementById('pctAds').value || 0) / 100;
+  const imp = getImposto();
+  const ded = com + prem + ads + imp;
+  const fPromo = promo > 0 ? 1 / (1 - promo) : 1;
+  const base = ct / (1 - ded);
+  const min = base * fPromo;
+  const comp = base * 1.20 * fPromo;
+  const ideal = base * 1.35 * fPromo;
+  const mg = (pv) => {
+    const pvR = promo > 0 ? pv * (1-promo) : pv;
+    const liq = pvR * (1-ded) - ct;
+    return ((liq / (pvR * (1-ded))) * 100).toFixed(1);
+  };
+  return {com,prem,promo,ads,imp,ded,min,comp,ideal,
+    mMin:mg(min),mComp:mg(comp),mIdeal:mg(ideal),
+    promoMin:promo>0?(min*(1-promo)):null,
+    promoComp:promo>0?(comp*(1-promo)):null,
+    promoIdeal:promo>0?(ideal*(1-promo)):null};
+}
+
+function calcOutro(ct, taxa) {
+  const imp = getImposto();
+  const ded = taxa + imp;
+  const min = ct / (1-ded);
+  const comp = min * 1.25;
+  const ideal = min * 1.40;
+  const mg = (pv) => ((pv*(1-ded)-ct)/(pv*(1-ded))*100).toFixed(1);
+  return {taxa,imp,ded,min:min.toFixed(2),comp:comp.toFixed(2),ideal:ideal.toFixed(2),
+    mMin:mg(min),mComp:mg(comp),mIdeal:mg(ideal)};
+}
+
+function mgColor(v) {
+  const n = parseFloat(v);
+  return n < 5 ? 'red' : n < 15 ? 'orange' : 'green';
+}
+
+function fmtR(v) { return 'R$ ' + parseFloat(v).toFixed(2).replace('.',','); }
+function fmtPct(v) { return parseFloat(v).toFixed(1) + '%'; }
+
+// ── COPY ──────────────────────────────────────────────────────────────────
+function copyText(text, btn) {
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✓ Copiado'; btn.classList.add('done');
+    setTimeout(() => { btn.textContent = 'Copiar'; btn.classList.remove('done'); }, 1600);
+  }).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    btn.textContent = '✓ Copiado'; btn.classList.add('done');
+    setTimeout(() => { btn.textContent = 'Copiar'; btn.classList.remove('done'); }, 1600);
+  });
+}
+
+// ── GENERATE ──────────────────────────────────────────────────────────────
+async function generate() {
+  const nome = document.getElementById('nome').value.trim();
+  if (!nome) { alert('Preencha o nome do produto.'); return; }
+  if (!selectedMPs.length) { alert('Selecione pelo menos um marketplace.'); return; }
+
+  const cor = document.getElementById('cor').value.trim();
+  const tipo = document.getElementById('tipo').value;
+  const material = document.getElementById('material').value.trim();
+  const diferencial = document.getElementById('diferencial').value.trim();
+  const peso = document.getElementById('peso').value;
+  const extra = document.getElementById('extra').value.trim();
+  const ct = getCustoTotal();
+  const temCusto = (parseFloat(document.getElementById('custo').value)||0) > 0;
+
+  const btn = document.getElementById('genBtn');
+  btn.disabled = true; btn.textContent = '⏳ Gerando...';
+
+  document.getElementById('results').innerHTML = `
+    <div class="spinner-wrap">
+      <div class="spinner"></div>
+      <div style="font-size:13px;color:var(--muted);">Gerando anúncio completo com IA...</div>
+      <div class="loading-steps">
+        <div class="loading-step active">Analisando produto e público-alvo</div>
+        <div class="loading-step">Identificando categorias e estratégia</div>
+        <div class="loading-step">Criando títulos e palavras-chave</div>
+        <div class="loading-step">Montando descrição e ficha técnica</div>
+        <div class="loading-step">Calculando precificação e score</div>
+      </div>
+    </div>`;
+
+  // Animate loading steps
+  let step = 0;
+  const steps = document.querySelectorAll('.loading-step');
+  const stepInterval = setInterval(() => {
+    if (steps[step]) steps[step].classList.remove('active');
+    step++;
+    if (steps[step]) steps[step].classList.add('active');
+  }, 1800);
+
+  const mpList = selectedMPs.join(', ');
+  const limitesInfo = selectedMPs.map(mp => `${mp}:${LIMITES[mp]||100}chars`).join(';');
+  const mlInfo = selectedMPs.includes('Mercado Livre')
+    ? `Balance:${balanceType},Cat:${document.getElementById('mlCat').selectedOptions[0].text.split('—')[0].trim()}`
+    : '';
+
+  const mpTpl = selectedMPs.map(mp =>
+    `"${mp}":{"titulos":["t1","t2","t3"],"titulo_recomendado":0,"categorias":[{"nome":"cat1","tipo":"principal"},{"nome":"cat2","tipo":"alternativa"}],"qtd_anuncios":1,"motivo_anuncios":"motivo","ficha_tecnica":["Campo:valor"],"descricao":"desc max200chars","score":85,"checklist":["item1","item2","item3","item4","item5"],"dicas_ranqueamento":["dica1","dica2","dica3"],"estrategia_ads":"estrategia","balance_full":"${mp==='Mercado Livre'?'analise balance e full':''}"}`
+  ).join(',');
+
+  const prompt = `Especialista sênior em marketplaces brasileiros e e-commerce. Retorne APENAS JSON válido sem markdown, sem texto fora do JSON.
+
+Produto: ${nome} | Cor: ${cor||'não informado'} | Tipo: ${tipo} | Material: ${material||'não informado'} | Diferencial: ${diferencial||'não informado'} | Peso: ${peso||'não informado'}g | Extra: ${extra||'nenhum'}
+Marketplaces: ${mpList} | Limites título: ${limitesInfo} | ${mlInfo}
+
+RETORNE EXATAMENTE este JSON preenchido (sem truncar, sem omitir campos):
+{"publico_alvo":{"perfil":"perfil detalhado","comportamento":"comportamento de compra","como_impacta_anuncio":"como isso muda títulos e keywords"},"palavras_chave":["kw1","kw2","kw3","kw4","kw5","kw6","kw7","kw8"],"cauda_longa":["frase1","frase2","frase3","frase4","frase5"],"fotos":["foto1","foto2","foto3","foto4","foto5","foto6","foto7"],"clip":"roteiro completo clip 15s","marketplaces":{${mpTpl}}}
+
+REGRAS CRÍTICAS: descrição max 200 chars; ficha_tecnica max 5 itens; titulos dentro dos limites; score de 0 a 100; checklist deve ter 5 itens verificáveis; JSON deve estar 100% completo e válido.`;
+
+  try {
+    const resp = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 4000,
+        messages: [{role:"user",content:prompt}]
+      })
+    });
+
+    clearInterval(stepInterval);
+
+    if (!resp.ok) {
+      const e = await resp.json().catch(()=>({}));
+      throw new Error(e.error?.message || `Erro de conexão (${resp.status}). Tente novamente.`);
+    }
+
+    const data = await resp.json();
+    if (!data.content || !data.content.length) throw new Error('Resposta vazia da IA. Tente novamente.');
+
+    const raw = data.content.map(i => i.text||'').join('');
+    const clean = raw.replace(/```json|```/g,'').trim();
+
+    let json;
+    try { json = JSON.parse(clean); }
+    catch(e) {
+      // try to extract JSON from response
+      const match = clean.match(/\{[\s\S]*\}/);
+      if (match) { try { json = JSON.parse(match[0]); } catch(e2) { throw new Error('A IA retornou um formato inesperado. Tente novamente.'); } }
+      else throw new Error('A IA retornou um formato inesperado. Tente novamente.');
+    }
+
+    renderResults(json, ct, temCusto);
+  } catch(err) {
+    clearInterval(stepInterval);
+    document.getElementById('results').innerHTML = `
+      <div style="padding:32px;max-width:500px;">
+        <div class="error-box">
+          <strong>⚠️ Erro ao gerar o anúncio</strong><br><br>
+          ${err.message}<br><br>
+          <strong>O que fazer:</strong><br>
+          • Verifique se está logado no Claude (claude.ai)<br>
+          • Se o plano gratuito atingiu o limite, aguarde alguns minutos<br>
+          • Tente novamente clicando em Gerar
+        </div>
+      </div>`;
+  }
+
+  btn.disabled = false; btn.textContent = '⚡ Gerar Anúncio Campeão';
+}
+
+// ── RENDER ────────────────────────────────────────────────────────────────
+function renderResults(data, ct, temCusto) {
+  let html = '';
+
+  // PÚBLICO-ALVO (global)
+  if (data.publico_alvo) {
+    const p = data.publico_alvo;
+    html += `<div class="card">
+      <div class="card-header"><span>🎯</span><h3>Público-alvo identificado pela IA</h3></div>
+      <div class="card-body">
+        <div class="publico-badge">✦ Identificado automaticamente</div>
+        <div class="info-row"><div class="dot accent"></div><div><strong>Perfil:</strong> ${p.perfil||'-'}</div></div>
+        <div class="info-row"><div class="dot blue"></div><div><strong>Comportamento:</strong> ${p.comportamento||'-'}</div></div>
+        <div class="info-row"><div class="dot green"></div><div><strong>Impacto no anúncio:</strong> ${p.como_impacta_anuncio||'-'}</div></div>
+      </div>
+    </div>`;
+  }
+
+  // MP TABS
+  if (selectedMPs.length > 1) {
+    html += `<div class="mp-tabs">`;
+    selectedMPs.forEach((mp,i) => { html += `<div class="mp-tab ${i===0?'active':''}" onclick="switchTab('${mp}',this)">${mp}</div>`; });
+    html += `</div>`;
+  }
+
+  // PER MARKETPLACE
+  selectedMPs.forEach((mp, idx) => {
+    const d = data.marketplaces?.[mp];
+    if (!d) return;
+    const lim = LIMITES[mp] || 100;
+    const show = idx === 0 || selectedMPs.length === 1;
+
+    html += `<div class="mp-section" id="tab-${mp.replace(/[ ]/g,'_')}" style="${!show?'display:none':''}">`;
+
+    // SCORE
+    const score = Math.min(100, Math.max(0, parseInt(d.score)||70));
+    const scClass = score >= 75 ? 'good' : score >= 50 ? 'ok' : 'bad';
+    html += `<div class="card">
+      <div class="card-header"><span>⭐</span><h3>Score do anúncio — ${mp}</h3></div>
+      <div class="card-body">
+        <div class="score-bar-wrap">
+          <div class="score-top">
+            <span class="score-label">Qualidade geral do anúncio</span>
+            <span class="score-val ${scClass}">${score}/100</span>
+          </div>
+          <div class="score-bar"><div class="score-fill ${scClass}" style="width:${score}%"></div></div>
+        </div>
+      </div>
+    </div>`;
+
+    // CATEGORIAS + QTD ANÚNCIOS
+    if (d.categorias?.length || d.qtd_anuncios) {
+      html += `<div class="card">
+        <div class="card-header"><span>📂</span><h3>Categorias e estratégia de anúncios — ${mp}</h3></div>
+        <div class="card-body">`;
+      if (d.categorias?.length) {
+        html += `<div class="sub-lbl">Categorias recomendadas</div>`;
+        d.categorias.forEach(cat => {
+          html += `<div class="cat-item">
+            <span>${cat.nome||cat}</span>
+            <span class="cat-badge ${cat.tipo==='principal'?'primary':'alt'}">${cat.tipo==='principal'?'Principal':'Alternativa'}</span>
+          </div>`;
+        });
+      }
+      if (d.qtd_anuncios) {
+        html += `<div class="sub-lbl" style="margin-top:16px;">Quantidade de anúncios</div>
+          <div class="anuncios-grid">
+            <div class="anuncio-card">
+              <div class="an-num">${d.qtd_anuncios}</div>
+              <div class="an-label">anúncio${d.qtd_anuncios>1?'s':''} recomendado${d.qtd_anuncios>1?'s':''}</div>
+              ${d.motivo_anuncios?`<div class="an-why">${d.motivo_anuncios}</div>`:''}
+            </div>
+          </div>`;
+      }
+      html += `</div></div>`;
+    }
+
+    // TÍTULOS
+    html += `<div class="card">
+      <div class="card-header"><span>📝</span><h3>Títulos — ${mp}</h3></div>
+      <div class="card-body">`;
+    (d.titulos||[]).forEach((t,i) => {
+      const rec = i === (d.titulo_recomendado||0);
+      const c = t.length;
+      const cc = c > lim ? 'bad' : c > lim*.8 ? 'ok' : 'ok';
+      const tid = `tit_${mp}_${i}`.replace(/[ ]/g,'_');
+      html += `<div class="title-item ${rec?'rec':''}">
+        ${rec?'<div class="rec-tag">⭐ Recomendado</div>':''}
+        <div class="title-txt" id="${tid}">${t}</div>
+        <div class="title-foot">
+          <span class="char-badge ${cc}">${c}/${lim} chars</span>
+          <button class="copy-btn" onclick="copyText(document.getElementById('${tid}').textContent,this)">Copiar</button>
+        </div>
+      </div>`;
+    });
+    html += `</div></div>`;
+
+    // PRECIFICAÇÃO
+    if (temCusto) {
+      if (mp === 'Mercado Livre') {
+        const p = calcML(ct);
+        const hasPromo = p.promo > 0;
+        html += `<div class="card">
+          <div class="card-header"><span>💰</span><h3>Precificação — ML (${balanceType==='premium'?'Premium':'Clássico'})</h3></div>
+          <div class="card-body">
+            <div class="sub-lbl">Deduções sobre o preço de venda</div>
+            <div class="price-deductions">
+              <div class="ded-row"><span class="lbl">Comissão ML (${fmtPct(p.com*100)})</span><span class="val neg">-${fmtPct(p.com*100)}</span></div>
+              ${p.prem>0?`<div class="ded-row"><span class="lbl">Anúncio Premium (+3%)</span><span class="val neg">-3%</span></div>`:''}
+              ${p.ads>0?`<div class="ded-row"><span class="lbl">Product Ads (${fmtPct(p.ads*100)})</span><span class="val neg">-${fmtPct(p.ads*100)}</span></div>`:''}
+              ${p.imp>0?`<div class="ded-row"><span class="lbl">Imposto (${fmtPct(p.imp*100)})</span><span class="val neg">-${fmtPct(p.imp*100)}</span></div>`:''}
+              ${p.promo>0?`<div class="ded-row"><span class="lbl">Promoção aplicada (${fmtPct(p.promo*100)})</span><span class="val neg">-${fmtPct(p.promo*100)}</span></div>`:''}
+              <div class="ded-row total"><span class="lbl">Total deduções</span><span class="val neg">-${fmtPct((p.ded+(p.promo||0))*100)}</span></div>
+              <div class="ded-row"><span class="lbl">Custo total (produto + emb/frete)</span><span class="val accent">${fmtR(ct)}</span></div>
+            </div>
+            <div class="sub-lbl">Cenários${hasPromo?' — preço de tabela → preço promocional':''}</div>
+            <div class="price-scenarios">
+              <div class="scenario">
+                <div class="s-label">Mínimo</div>
+                <div class="s-price">${fmtR(p.min)}${hasPromo?`<br><span style="font-size:.75rem;color:var(--muted)">→ ${fmtR(p.promoMin)}</span>`:''}</div>
+                <div class="s-margin" style="color:var(--${mgColor(p.mMin)})">${p.mMin}% margem</div>
+              </div>
+              <div class="scenario rec">
+                <div class="s-label">⭐ Competitivo</div>
+                <div class="s-price">${fmtR(p.comp)}${hasPromo?`<br><span style="font-size:.75rem;color:var(--muted)">→ ${fmtR(p.promoComp)}</span>`:''}</div>
+                <div class="s-margin" style="color:var(--${mgColor(p.mComp)})">${p.mComp}% margem</div>
+              </div>
+              <div class="scenario">
+                <div class="s-label">Ideal</div>
+                <div class="s-price">${fmtR(p.ideal)}${hasPromo?`<br><span style="font-size:.75rem;color:var(--muted)">→ ${fmtR(p.promoIdeal)}</span>`:''}</div>
+                <div class="s-margin" style="color:var(--${mgColor(p.mIdeal)})">${p.mIdeal}% margem</div>
+              </div>
+            </div>
+            ${d.balance_full?`<div class="info-row" style="margin-top:8px"><div class="dot orange"></div><div>${d.balance_full}</div></div>`:''}
+          </div>
+        </div>`;
+      } else {
+        const taxaEl = document.getElementById('taxa_'+mp.replace(/[ ]/g,'_'));
+        const taxa = taxaEl ? parseFloat(taxaEl.value)/100 : (TAXAS_PADRAO[mp]||0.12);
+        const p = calcOutro(ct, taxa);
+        html += `<div class="card">
+          <div class="card-header"><span>💰</span><h3>Precificação — ${mp}</h3></div>
+          <div class="card-body">
+            <div class="price-deductions">
+              <div class="ded-row"><span class="lbl">Comissão ${mp} (${fmtPct(p.taxa*100)})</span><span class="val neg">-${fmtPct(p.taxa*100)}</span></div>
+              ${p.imp>0?`<div class="ded-row"><span class="lbl">Imposto (${fmtPct(p.imp*100)})</span><span class="val neg">-${fmtPct(p.imp*100)}</span></div>`:''}
+              <div class="ded-row total"><span class="lbl">Total deduções</span><span class="val neg">-${fmtPct(p.ded*100)}</span></div>
+              <div class="ded-row"><span class="lbl">Custo total</span><span class="val accent">${fmtR(ct)}</span></div>
+            </div>
+            <div class="price-scenarios">
+              <div class="scenario"><div class="s-label">Mínimo</div><div class="s-price">${fmtR(p.min)}</div><div class="s-margin" style="color:var(--${mgColor(p.mMin)})">${p.mMin}% margem</div></div>
+              <div class="scenario rec"><div class="s-label">⭐ Competitivo</div><div class="s-price">${fmtR(p.comp)}</div><div class="s-margin" style="color:var(--${mgColor(p.mComp)})">${p.mComp}% margem</div></div>
+              <div class="scenario"><div class="s-label">Ideal</div><div class="s-price">${fmtR(p.ideal)}</div><div class="s-margin" style="color:var(--${mgColor(p.mIdeal)})">${p.mIdeal}% margem</div></div>
+            </div>
+          </div>
+        </div>`;
+      }
+    }
+
+    // DESCRIÇÃO
+    if (d.descricao) {
+      const did = `desc_${mp}`.replace(/[ ]/g,'_');
+      html += `<div class="card">
+        <div class="card-header"><span>📄</span><h3>Descrição — ${mp}</h3></div>
+        <div class="card-body">
+          <div class="desc-text" id="${did}">${d.descricao}</div>
+          <button class="copy-btn" style="margin-top:12px" onclick="copyText(document.getElementById('${did}').textContent,this)">Copiar</button>
+        </div>
+      </div>`;
+    }
+
+    // FICHA TÉCNICA
+    if (d.ficha_tecnica?.length) {
+      html += `<div class="card">
+        <div class="card-header"><span>📋</span><h3>Ficha Técnica — ${mp}</h3></div>
+        <div class="card-body">`;
+      d.ficha_tecnica.forEach(item => { html += `<div class="info-row"><div class="dot accent"></div><div>${item}</div></div>`; });
+      html += `</div></div>`;
+    }
+
+    // DICAS RANQUEAMENTO
+    if (d.dicas_ranqueamento?.length) {
+      html += `<div class="card">
+        <div class="card-header"><span>📈</span><h3>Ranqueamento — ${mp}</h3></div>
+        <div class="card-body">`;
+      d.dicas_ranqueamento.forEach(d2 => { html += `<div class="info-row"><div class="dot green"></div><div>${d2}</div></div>`; });
+      if (d.estrategia_ads) html += `<div class="info-row"><div class="dot blue"></div><div><strong>Ads:</strong> ${d.estrategia_ads}</div></div>`;
+      html += `</div></div>`;
+    }
+
+    // CHECKLIST
+    if (d.checklist?.length) {
+      html += `<div class="card">
+        <div class="card-header"><span>✅</span><h3>Checklist de publicação — ${mp}</h3></div>
+        <div class="card-body" id="checklist_${mp.replace(/[ ]/g,'_')}">`;
+      d.checklist.forEach((item,i) => {
+        const cid = `chk_${mp}_${i}`.replace(/[ ]/g,'_');
+        html += `<div class="check-item" id="${cid}" onclick="toggleCheck('${cid}')"><div class="check-box"></div><span>${item}</span></div>`;
+      });
+      html += `</div></div>`;
+    }
+
+    html += `</div>`; // /mp-section
+  });
+
+  // PALAVRAS-CHAVE (global)
+  if (data.palavras_chave?.length) {
+    html += `<div class="card">
+      <div class="card-header"><span>🔍</span><h3>Palavras-chave</h3></div>
+      <div class="card-body">
+        <div class="sub-lbl">Principais (clique para copiar)</div>
+        <div class="kw-cloud">`;
+    data.palavras_chave.forEach(kw => { html += `<div class="kw" onclick="copyText('${kw.replace(/'/g,"\\'")}',this)">${kw}</div>`; });
+    html += `</div>`;
+    if (data.cauda_longa?.length) {
+      html += `<div class="sub-lbl">Cauda longa</div><ul class="lt-list">`;
+      data.cauda_longa.forEach(f => { html += `<li onclick="copyText('${f.replace(/'/g,"\\'")}',this)"><span>🔗</span>${f}</li>`; });
+      html += `</ul>`;
+    }
+    html += `</div></div>`;
+  }
+
+  // FOTOS
+  if (data.fotos?.length) {
+    html += `<div class="card">
+      <div class="card-header"><span>📸</span><h3>Roteiro de Fotos</h3></div>
+      <div class="card-body"><ul class="photo-list">`;
+    data.fotos.forEach(f => { html += `<li>${f}</li>`; });
+    html += `</ul></div></div>`;
+  }
+
+  // CLIP
+  if (data.clip) {
+    const clipId = 'clip_txt';
+    html += `<div class="card">
+      <div class="card-header"><span>🎬</span><h3>Roteiro do Clip (15s)</h3></div>
+      <div class="card-body">
+        <div class="desc-text" id="${clipId}">${data.clip}</div>
+        <button class="copy-btn" style="margin-top:12px" onclick="copyText(document.getElementById('${clipId}').textContent,this)">Copiar</button>
+      </div>
+    </div>`;
+  }
+
+  document.getElementById('results').innerHTML = html;
+}
+
+function switchTab(mp, el) {
+  document.querySelectorAll('.mp-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.mp-section').forEach(s => s.style.display = 'none');
+  const t = document.getElementById('tab-' + mp.replace(/[ ]/g,'_'));
+  if (t) t.style.display = 'block';
+}
+
+function toggleCheck(id) {
+  document.getElementById(id).classList.toggle('checked');
+}
+</script>
+</body>
+</html>
